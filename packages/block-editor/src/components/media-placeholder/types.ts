@@ -55,6 +55,11 @@ interface MediaPlaceholderBaseProps<
 	 */
 	addToGallery?: boolean;
 	/**
+	 * Whether the media library opens its gallery frame. By default it does
+	 * when multiple files may be chosen and only images are allowed.
+	 */
+	gallery?: boolean;
+	/**
 	 * Whether to allow selecting multiple files. `add` allows it without
 	 * holding `Shift` or `Ctrl`/`Cmd`.
 	 */

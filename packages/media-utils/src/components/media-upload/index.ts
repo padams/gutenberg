@@ -219,7 +219,14 @@ const getGalleryDetailsMediaFrame = (): MediaFrameConstructor => {
 					multiple: true,
 				} ),
 
-				new wp.media.controller.GalleryAdd(),
+				// The media added to a gallery, of the same types as the
+				// gallery's library.
+				new wp.media.controller.GalleryAdd( {
+					library: wp.media.query( {
+						type: 'image',
+						...this.options.library,
+					} ),
+				} ),
 			] );
 		},
 	} );
@@ -247,7 +254,16 @@ const slimImageObject = ( img: MediaAttachment ) => {
 	}, {} );
 };
 
-const getAttachmentsCollection = ( ids?: number | number[] ) => {
+/**
+ * The attachments with these IDs, in that order.
+ *
+ * @param ids          The attachment IDs.
+ * @param allowedTypes The media types to load; images if not given.
+ */
+const getAttachmentsCollection = (
+	ids?: number | number[],
+	allowedTypes?: string[]
+) => {
 	const { wp } = window as unknown as MediaWindow;
 
 	return wp.media.query( {
@@ -256,7 +272,7 @@ const getAttachmentsCollection = ( ids?: number | number[] ) => {
 		post__in: ids,
 		posts_per_page: -1,
 		query: true,
-		type: 'image',
+		type: allowedTypes?.length ? allowedTypes : 'image',
 	} );
 };
 
@@ -337,7 +353,7 @@ class MediaUpload extends Component< MediaUploadProps > {
 		if ( ! this.GalleryDetailsMediaFrame ) {
 			this.GalleryDetailsMediaFrame = getGalleryDetailsMediaFrame();
 		}
-		const attachments = getAttachmentsCollection( value );
+		const attachments = getAttachmentsCollection( value, allowedTypes );
 		const selection = new wp.media.model.Selection( attachments.models, {
 			props: attachments.props.toJSON(),
 			multiple,
@@ -502,8 +518,11 @@ class MediaUpload extends Component< MediaUploadProps > {
 			} );
 		}
 
-		// Load the images so they are available in the media modal.
-		const attachments = getAttachmentsCollection( valueArray );
+		// Load the media so they are available in the media modal.
+		const attachments = getAttachmentsCollection(
+			valueArray,
+			this.props.allowedTypes
+		);
 
 		// Once attachments are loaded, set the current selection.
 		attachments.more().done( function () {
