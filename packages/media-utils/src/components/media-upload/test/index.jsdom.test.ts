@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { select, dispatch } from '@wordpress/data';
 import MediaUpload from '../index';
 import type { MediaFrame, MediaUploadProps } from '../types';
@@ -60,6 +60,59 @@ describe( 'MediaUpload', () => {
 
 			expect( onClose ).toHaveBeenCalledTimes( 1 );
 			expect( instance.frame.detach ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+	describe( 'onOpen', () => {
+		afterEach( () => {
+			delete ( window as unknown as { wp?: unknown } ).wp;
+		} );
+
+		// Opens a media frame with these props, and returns the queries made.
+		function open( openProps: Partial< MediaUploadProps > ) {
+			const query = vi.fn( () => ( {
+				models: [],
+				more: () => ( { done: vi.fn() } ),
+			} ) );
+			( window as unknown as { wp: unknown } ).wp = {
+				media: { query, attachment: vi.fn() },
+			};
+			const instance = new MediaUpload( { ...props, ...openProps } );
+			instance.frame = {
+				content: { get: () => null },
+				state: () => ( { get: () => ( { add: vi.fn() } ) } ),
+			} as unknown as MediaFrame;
+
+			instance.onOpen();
+
+			return query;
+		}
+
+		it( 'loads the chosen media of the types the frame allows', () => {
+			const query = open( {
+				gallery: true,
+				multiple: true,
+				allowedTypes: [ 'image', 'video' ],
+				value: [ 3, 4 ],
+			} );
+
+			expect( query ).toHaveBeenCalledWith(
+				expect.objectContaining( {
+					post__in: [ 3, 4 ],
+					type: [ 'image', 'video' ],
+				} )
+			);
+		} );
+
+		it( 'loads images when the frame does not say which types', () => {
+			const query = open( {
+				gallery: true,
+				multiple: true,
+				value: [ 3 ],
+			} );
+
+			expect( query ).toHaveBeenCalledWith(
+				expect.objectContaining( { post__in: [ 3 ], type: 'image' } )
+			);
 		} );
 	} );
 } );
