@@ -53,6 +53,7 @@ const MediaReplaceFlow = ( {
 	children,
 	multiple = false,
 	addToGallery,
+	gallery: galleryProp,
 	handleUpload = true,
 	variant,
 	popoverProps,
@@ -158,7 +159,7 @@ const MediaReplaceFlow = ( {
 		);
 	};
 
-	const gallery = multiple && onlyAllowsImages();
+	const gallery = galleryProp ?? ( multiple && onlyAllowsImages() );
 
 	const mergedPopoverProps = {
 		...popoverProps,

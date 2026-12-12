@@ -128,6 +128,7 @@ export function MediaPlaceholder( {
 	isAppender,
 	accept,
 	addToGallery,
+	gallery,
 	multiple = false,
 	handleUpload = true,
 	disableDropZone,
@@ -490,7 +491,9 @@ export function MediaPlaceholder( {
 			<MediaUpload
 				addToGallery={ addToGallery }
 				// `add` allows multiple files like `true`.
-				gallery={ ( multiple && onlyAllowsImages() ) as boolean }
+				gallery={
+					gallery ?? ( ( multiple && onlyAllowsImages() ) as boolean )
+				}
 				multiple={ multiple }
 				onSelect={ onSelect }
 				allowedTypes={ allowedTypes }

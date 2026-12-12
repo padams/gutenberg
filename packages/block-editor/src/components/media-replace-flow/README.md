@@ -31,6 +31,14 @@ A list of media types allowed to replace the current media.
 -   Type: `Array`
 -   Required: No
 
+### gallery
+
+If true, the media library opens its gallery frame, where the chosen media can be reordered and their attributes changed.
+
+-   Type: `Boolean`
+-   Required: No
+-   Default: `true` if `multiple` is set and `allowedTypes` allows only images, `false` otherwise.
+
 ### accept
 
 Comma delimited list of MIME types accepted for upload.

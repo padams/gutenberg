@@ -48,6 +48,14 @@ If false the gallery media modal opens in the edit mode where the user can edit 
 -   Required: No
 -   Default: `false`
 
+### gallery
+
+If true, the media library opens its gallery frame, where the chosen media can be reordered and their attributes changed. For a gallery of images and videos, pass it with both types in `allowedTypes`.
+
+-   Type: `Boolean`
+-   Required: No
+-   Default: `true` if `multiple` is set and `allowedTypes` allows only images, `false` otherwise.
+
 ### allowedTypes
 
 Array with the types of the media to upload/select from the media library.
