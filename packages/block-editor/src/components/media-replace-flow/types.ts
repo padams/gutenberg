@@ -66,6 +66,11 @@ interface MediaReplaceFlowBaseProps {
 	multiple?: boolean | 'add';
 	/** Whether the gallery modal opens in the media library. */
 	addToGallery?: boolean;
+	/**
+	 * Whether the media library opens its gallery frame. By default it does
+	 * when multiple media may be chosen and only images are allowed.
+	 */
+	gallery?: boolean;
 	/** Variant of the popover. */
 	variant?: ComponentProps< typeof Dropdown >[ 'popoverProps' ] extends
 		infer P | undefined
