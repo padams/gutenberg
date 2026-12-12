@@ -752,6 +752,58 @@ test.describe( 'Gallery', () => {
 				] );
 		} );
 
+		test( 'adds a video with the Add button', async ( {
+			admin,
+			editor,
+			page,
+		} ) => {
+			await admin.createNewPost();
+			await editor.insertBlock( {
+				name: 'core/gallery',
+				innerBlocks: [
+					{
+						name: 'core/image',
+						attributes: {
+							id: uploadedMedia.id,
+							url: uploadedMedia.source_url,
+						},
+					},
+				],
+			} );
+			await editor.selectBlocks(
+				editor.canvas.getByRole( 'document', {
+					name: 'Block: Gallery',
+				} )
+			);
+
+			await editor.clickBlockToolbarButton( 'Add' );
+			await page
+				.getByRole( 'menuitem', { name: 'Open Media Library' } )
+				.click();
+
+			// The library lists the videos too.
+			const mediaLibrary = page.locator( '.media-modal' );
+			await mediaLibrary
+				.getByRole( 'tab', { name: 'Media Library' } )
+				.click();
+			await mediaLibrary
+				.locator( `li.attachment[data-id="${ videoMedia.id }"]` )
+				.click();
+			await mediaLibrary
+				.getByRole( 'button', { name: 'Add to gallery' } )
+				.click();
+			await mediaLibrary
+				.getByRole( 'button', { name: 'Update gallery' } )
+				.click();
+
+			await expect
+				.poll( () => innerBlocks( editor ) )
+				.toEqual( [
+					[ 'core/image', uploadedMedia.id ],
+					[ 'core/video', videoMedia.id ],
+				] );
+		} );
+
 		test( 'applies the gallery size and link to its images only', async ( {
 			admin,
 			editor,

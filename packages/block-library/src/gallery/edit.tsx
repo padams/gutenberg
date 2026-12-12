@@ -38,6 +38,7 @@ import {
 	getImageAttributes,
 	isGalleryFlexLayout,
 	isImageBlock,
+	isVideoMedia,
 	keepUnchosenBlocks,
 } from './shared';
 import { getHrefAndDestination } from './utils';
@@ -91,17 +92,18 @@ const LINK_OPTIONS = [
 		noticeText: __( 'None' ),
 	},
 ];
-const ALLOWED_MEDIA_TYPES = [ 'image' ];
+const ALLOWED_MEDIA_TYPES = [ 'image', 'video' ];
 
 const PLACEHOLDER_TEXT = __(
-	'Drag and drop images, upload, or choose from your library.'
+	'Drag and drop images or videos, upload, or choose from your library.'
 );
 
 const DEFAULT_BLOCK = { name: 'core/image' };
 
 // Whether the media library shows an inner block's media: the media chosen
 // there replaces only these blocks.
-const canBeChosen = isImageBlock;
+const canBeChosen = ( block: { name: string } ) =>
+	block.name === 'core/image' || block.name === 'core/video';
 const EMPTY_ARRAY: string[] = [];
 
 export default function GalleryEdit( props: GalleryEditProps ) {
@@ -266,13 +268,16 @@ export default function GalleryEdit( props: GalleryEditProps ) {
 			( file ) =>
 				file.url || ( ! newFileUploads && ! isValidFileType( file ) )
 					? file
-					: { blob: file.blob || createBlobURL( file as File ) }
+					: {
+							blob: file.blob || createBlobURL( file as File ),
+							type: file.type,
+						}
 		);
 
 		if ( ! imageArray.every( isValidFileType ) ) {
 			createErrorNotice(
 				__(
-					'If uploading to a gallery all files need to be image formats'
+					'If uploading to a gallery all files need to be image or video formats'
 				),
 				{ id: 'gallery-upload-invalid-file', type: 'snackbar' }
 			);
@@ -310,6 +315,14 @@ export default function GalleryEdit( props: GalleryEditProps ) {
 		);
 
 		const newBlocks = newImageList.map( ( image ) => {
+			if ( isVideoMedia( image ) ) {
+				return createBlock( 'core/video', {
+					id: image.id,
+					blob: image.blob,
+					src: image.url,
+					caption: image.caption,
+				} );
+			}
 			return createBlock( 'core/image', {
 				id: image.id,
 				blob: image.blob,
@@ -407,7 +420,8 @@ export default function GalleryEdit( props: GalleryEditProps ) {
 	const imagesUploading = innerBlockImages.some(
 		( block ) =>
 			! block.attributes.id &&
-			block.attributes.url?.indexOf( 'blob:' ) === 0
+			( block.attributes.url?.indexOf( 'blob:' ) === 0 ||
+				!! block.attributes.blob )
 	);
 
 	const mediaPlaceholderProps = {
@@ -461,6 +475,7 @@ export default function GalleryEdit( props: GalleryEditProps ) {
 					onSelect={ updateImages }
 					allowedTypes={ ALLOWED_MEDIA_TYPES }
 					multiple
+					gallery
 					onError={ onUploadError }
 					{ ...mediaPlaceholderProps }
 				>
@@ -566,6 +581,7 @@ export default function GalleryEdit( props: GalleryEditProps ) {
 						onSelect={ updateImages }
 						name={ __( 'Add' ) }
 						multiple
+						gallery
 						mediaIds={ innerBlockImages
 							.filter( ( block ) => block.attributes.id )
 							.map( ( block ) => block.attributes.id! ) }

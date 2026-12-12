@@ -4,6 +4,7 @@ import {
 	getImageAttributes,
 	isGalleryFlexLayout,
 	isImageBlock,
+	isVideoMedia,
 	keepUnchosenBlocks,
 } from '../shared';
 import type { GalleryAttributes } from '../types';
@@ -136,5 +137,17 @@ describe( 'keepUnchosenBlocks', () => {
 				)
 			)
 		).toEqual( [ 'image-2' ] );
+	} );
+} );
+
+describe( 'isVideoMedia', () => {
+	it.each( [
+		[ 'a media library video', { type: 'video' }, true ],
+		[ 'a video file', { type: 'video/mp4' }, true ],
+		[ 'a media library image', { type: 'image' }, false ],
+		[ 'an image file', { type: 'image/jpeg' }, false ],
+		[ 'media of no type', {}, false ],
+	] )( '%s', ( _, media, expected ) => {
+		expect( isVideoMedia( media ) ).toBe( expected );
 	} );
 } );

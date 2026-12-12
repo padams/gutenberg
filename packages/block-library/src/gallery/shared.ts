@@ -5,6 +5,7 @@ import type {
 	GalleryAttributes,
 	GalleryImageBlockAttributes,
 	GalleryMedia,
+	SelectedGalleryImage,
 } from './types';
 
 export function defaultColumnsNumber( imageCount?: number ): number {
@@ -170,4 +171,16 @@ export function keepUnchosenBlocks< T extends Block >(
 	} );
 
 	return blocks;
+}
+
+/**
+ * Whether chosen or uploaded media is a video: a media library item has the
+ * type `video`, a file its MIME type.
+ *
+ * @param media The media item or file.
+ */
+export function isVideoMedia(
+	media: Pick< SelectedGalleryImage, 'type' >
+): boolean {
+	return !! media.type?.match( /^video(\/|$)/ );
 }
